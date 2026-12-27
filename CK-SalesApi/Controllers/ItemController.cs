@@ -130,9 +130,9 @@ public class ItemsController : ControllerBase
     }
     [HttpGet("GetItems")]
     public async Task<IActionResult> GetItems(
-    [FromHeader(Name = "x-api-key")] string apiKey,
-    string? items = null,
-    string? categories = null)
+        [FromHeader(Name = "x-api-key")] string apiKey,
+        string? items = null,
+        string? categories = null)
     {
         if (string.IsNullOrWhiteSpace(apiKey) || apiKey != _apiKey)
         {
@@ -150,11 +150,11 @@ public class ItemsController : ControllerBase
 
             StringBuilder query = new StringBuilder(@"
                 SELECT DISTINCT
-     ItemLookupCode,
-     dp.Name dpName
- FROM Hq.dbo.Item 
- inner join HQ.dbo.Department dp on dp.ID=Item.DepartmentID
- WHERE 1 = 1 
+    ItemNumber_Cloud ItemNumber,
+    ItemLookupCode_Trim BarCode,
+    dpname
+FROM TopSoft.dbo.ItemsData
+WHERE 1 = 1
             ");
 
             SqlCommand cmd = new SqlCommand
@@ -182,7 +182,7 @@ public class ItemsController : ControllerBase
                         cmd.Parameters.AddWithValue(parameterName, itemList[i]);
                     }
 
-                    query.Append($" AND ItemLookupCode IN ({string.Join(",", parameters)})");
+                    query.Append($" AND ItemLookupCode_Trim IN ({string.Join(",", parameters)})");
                 }
             }
 
@@ -220,8 +220,8 @@ public class ItemsController : ControllerBase
             {
                 data.Add(new
                 {
-                    ItemCode = reader["ItemLookupCode"]?.ToString(),
-                    BarCode = reader["ItemLookupCode"]?.ToString(),
+                    ItemNumber = reader["ItemNumber"]?.ToString(),
+                    BarCode = reader["BarCode"]?.ToString(),
                     Category = reader["dpname"]?.ToString()
                 });
             }
