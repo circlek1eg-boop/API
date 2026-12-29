@@ -3,11 +3,15 @@
     public class ViewsVM
     {
        public string RptEmployeeLogsView = @"
-                                  select distinct
+                                                                    select distinct BranchCode,
 UserId EmployeeCode,LoginDate CheckTimeText,cast(LoginDate as Date)MyDate,cast(LoginDate as time) MyTime,
-Case when Eventtype ='Check-In' then 0 else 1 end As InOut,1 MachineNumber
-from AttendanceDataCode
-                WHERE CAST(LoginDate AS DATE)>=CAST(GetDate()-60 AS DATE) and 
+Case when Eventtype ='Check-In' then 0 else 1 end As InOut,st.ID MachineNumber
+from AttendanceDataCode s
+left join Storeuser st on st.Username=s.BranchCode
+                WHERE
+				
+				CAST(LoginDate AS DATE)>=CAST(GetDate()-60 AS DATE) 
+				and BranchCode like '%Monoprix%' And
 CAST(LoginDate AS DATE) BETWEEN @StartDate AND @EndDate ";
         public string linkRmsRptSalesView()
         {
